@@ -1,0 +1,7 @@
+EVENT_CODE_APP_CHAT_MESSAGE_CREATE = "kso.app_chat.message.create"
+EVENT_CODE_APP_CHAT_CREATE = "kso.app_chat.create"
+EVENT_CODE_APP_GROUP_CHAT_DELETE = "kso.xz.app.group_chat.delete"
+EVENT_CODE_APP_GROUP_CHAT_MEMBER_USER_CREATE = "kso.xz.app.group_chat.member.user.create"
+EVENT_CODE_APP_GROUP_CHAT_MEMBER_USER_DELETE = "kso.xz.app.group_chat.member.user.delete"
+EVENT_CODE_APP_GROUP_CHAT_MEMBER_ROBOT_CREATE = "kso.xz.app.group_chat.member.robot.create"
+EVENT_CODE_APP_GROUP_CHAT_MEMBER_ROBOT_DELETE = "kso.xz.app.group_chat.member.robot.delete"

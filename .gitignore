@@ -1,0 +1,37 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+.idea/
+.vscode/
+*.swp
+*.swo
+.pytest_cache/
+.mypy_cache/
+htmlcov/
+coverage.out
+*.coverage
+.coverage
+
+# OS
+.DS_Store
+
+# Claude Code 本地配置
+.claude/
+
+# 内部文档（不开源）
+open-event-sdk-python架构与功能设计文档.md
+open-event-sdk-python项目开源自测评估报告.md
+
+# 本地环境与密钥（防止误提交敏感信息）
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+
