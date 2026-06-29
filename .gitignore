@@ -24,10 +24,6 @@ coverage.out
 # Claude Code 本地配置
 .claude/
 
-# 内部文档（不开源）
-open-event-sdk-python架构与功能设计文档.md
-open-event-sdk-python项目开源自测评估报告.md
-
 # 本地环境与密钥（防止误提交敏感信息）
 .env
 .env.*
