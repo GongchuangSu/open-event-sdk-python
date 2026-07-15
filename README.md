@@ -116,8 +116,36 @@ asyncio.run(main())
 | `write_timeout` | `float` | `10.0` | 写超时（秒） |
 | `pong_timeout` | `float` | `90.0` | Pong 超时（秒） |
 | `ack_mode` | `bool` | `True` | 是否启用 ACK 模式 |
+| `tls_verify` | `bool` | `False` | 是否校验 TLS 证书（也可通过环境变量 `OPEN_EVENT_TLS_VERIFY` 开启） |
 | `logger` | `Logger` | `None` | 自定义日志实例 |
 | `log_level` | `LogLevel` | `LogLevel.INFO` | 日志级别 |
+
+## TLS 证书校验
+
+SDK 默认**跳过 TLS 证书校验**，方便私有化部署或连接使用自签证书的服务。连接公网正式环境时，建议开启校验。
+
+| 方式 | 说明 |
+|------|------|
+| 默认 | 跳过证书校验 |
+| `tls_verify=True` | 构造参数开启证书校验 |
+| `OPEN_EVENT_TLS_VERIFY=1` 或 `true` | 环境变量开启证书校验 |
+
+优先级：构造参数 > 环境变量 > 默认值。
+
+```python
+# 生产环境建议开启证书校验
+client = Client(
+    app_id="your_app_id",
+    app_secret="your_app_secret",
+    handler=handle_event,
+    tls_verify=True,
+)
+```
+
+```bash
+# 或通过环境变量开启
+export OPEN_EVENT_TLS_VERIFY=1
+```
 
 ## ACK 模式
 

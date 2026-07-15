@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import ssl
 from typing import Any, Optional, Union
 from urllib.parse import urlparse
 
@@ -18,6 +19,7 @@ from open_event_sdk.core.errors import (
     WsConnectionError,
 )
 from open_event_sdk.core.logger import DefaultLogger, LogLevel, Logger
+from open_event_sdk.core.tls import resolve_tls_verify
 from open_event_sdk.crypto.decrypt import decrypt
 from open_event_sdk.crypto.signature import sign_for_websocket, verify_signature
 from open_event_sdk.event.dispatcher import Dispatcher
@@ -42,6 +44,20 @@ from open_event_sdk.protocol.messages import AckMessage
 from open_event_sdk.ws.reconnect import ReconnectStrategy
 
 
+def _build_ssl_context(tls_verify: bool) -> Optional[ssl.SSLContext]:
+    """Build SSL context for WebSocket connect.
+
+    Returns ``None`` when verification is enabled (use system defaults).
+    Returns an insecure context when verification is disabled.
+    """
+    if tls_verify:
+        return None
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    return ctx
+
+
 class Client:
     """WebSocket event client for WPS Open Platform."""
 
@@ -63,6 +79,7 @@ class Client:
         write_timeout: float = DEFAULT_WRITE_TIMEOUT,
         pong_timeout: float = DEFAULT_PONG_TIMEOUT,
         ack_mode: bool = DEFAULT_ACK_MODE,
+        tls_verify: Optional[bool] = None,
         logger: Optional[Logger] = None,
         log_level: LogLevel = LogLevel.INFO,
     ) -> None:
@@ -92,6 +109,8 @@ class Client:
         self._write_timeout = write_timeout
         self._pong_timeout = pong_timeout
         self._ack_mode = ack_mode
+        # 默认跳过 TLS 校验；可通过参数或 OPEN_EVENT_TLS_VERIFY 开启
+        self._tls_verify = resolve_tls_verify(tls_verify)
 
         self._logger: Logger = logger or DefaultLogger(log_level)
 
@@ -154,15 +173,25 @@ class Client:
         if self._ack_mode:
             headers["X-Ack-Mode"] = "required"
 
-        self._logger.debug(f"connecting to {self._endpoint}, ack_mode: {self._ack_mode}")
+        self._logger.debug(
+            f"connecting to {self._endpoint}, ack_mode: {self._ack_mode}, "
+            f"tls_verify: {self._tls_verify}"
+        )
+
+        connect_kwargs: dict[str, Any] = {
+            "additional_headers": headers,
+            "ping_interval": 20,
+            "ping_timeout": self._pong_timeout,
+            "close_timeout": self._write_timeout,
+        }
+        ssl_context = _build_ssl_context(self._tls_verify)
+        if ssl_context is not None:
+            connect_kwargs["ssl"] = ssl_context
 
         try:
             ws = await websockets.asyncio.client.connect(
                 self._endpoint,
-                additional_headers=headers,
-                ping_interval=20,
-                ping_timeout=self._pong_timeout,
-                close_timeout=self._write_timeout,
+                **connect_kwargs,
             )
         except websockets.exceptions.InvalidStatusCode as e:
             status = e.status_code  # type: ignore[attr-defined]
